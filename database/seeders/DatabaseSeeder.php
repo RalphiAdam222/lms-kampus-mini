@@ -220,7 +220,7 @@ class DatabaseSeeder extends Seeder
                     'expires_at' => now()->subDay()->addMinutes($mi * 3 + 45),
                     'submitted_at' => now()->subDay()->addMinutes($mi * 3 + 25),
                     'status' => 'submitted', 'max_score' => $quiz->totalPoints(),
-                    'question_order' => $quiz->questions->pluck('id')->all(),
+                    'question_order' => \App\Services\QuizOrderShuffler::questionOrder($quiz->questions->pluck('id')->all(), (bool) $quiz->shuffle_questions),
                 ]);
                 foreach ($quiz->questions as $qi => $question) {
                     $mostlyCorrect = ($mi + $qi) % 4 !== 0;

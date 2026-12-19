@@ -1,9 +1,11 @@
 <x-app-layout>
+    @php $autosaveUrl = route('courses.quizzes.attempts.autosave', [$course, $quiz, $attempt]); @endphp
     <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800">{{ $quiz->title }}</h2>
     <p class="text-sm text-gray-600">{{ $course->class_name }} · percobaan {{ $attempt->attempt_number }} · sisa waktu <strong id="countdown">--:--</strong> · <span id="save-status">Jawaban tersimpan otomatis</span></p></x-slot>
     <div class="py-8"><div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-4">
         @include('partials.flash')
         @if($quiz->description)<div class="bg-white shadow rounded-lg p-4 text-sm">{{ $quiz->description }}</div>@endif
+        @if($quiz->shuffle_questions)<p class="text-xs text-gray-600">Urutan soal diacak khusus untukmu, jadi nomor soal dapat berbeda dari mahasiswa lain. Urutan ini tetap sama selama percobaan ini.</p>@endif
         <nav class="flex flex-wrap gap-2" id="qnav">
             @foreach($questions as $i => $question)
                 <a href="#soal-{{ $question->id }}" data-qid="{{ $question->id }}" class="qnav-item px-3 py-1 rounded border text-sm bg-white">{{ $i+1 }}</a>
@@ -17,12 +19,16 @@
                     <h3 class="font-semibold">{{ $i+1 }}. [{{ $question->typeLabel() }}] {{ $question->question }} <span class="text-sm font-normal text-gray-600">({{ $question->points }} poin)</span></h3>
                     <div class="mt-3 space-y-2">
                     @if($question->type === 'multiple_choice')
-                        @php $opts = $quiz->shuffle_options ? $question->options->shuffle($attempt->id) : $question->options; @endphp
+                        @php
+                            $opts = $quiz->shuffle_options ? collect(\App\Services\QuizOrderShuffler::seededShuffle($question->options->all(), $attempt->id, $question->id, 'options')) : $question->options;
+                        @endphp
                         @foreach($opts as $opt)
                             <label class="flex gap-2 items-center"><input type="radio" name="answers[{{ $question->id }}]" value="{{ $opt->id }}" @checked((string)$saved === (string)$opt->id) class="answer-input"> {{ $opt->text }}</label>
                         @endforeach
                     @elseif($question->type === 'multiple_response')
-                        @php $opts = $quiz->shuffle_options ? $question->options->shuffle($attempt->id) : $question->options; @endphp
+                        @php
+                            $opts = $quiz->shuffle_options ? collect(\App\Services\QuizOrderShuffler::seededShuffle($question->options->all(), $attempt->id, $question->id, 'options')) : $question->options;
+                        @endphp
                         <p class="text-xs text-gray-600">Pilih semua yang benar.</p>
                         @foreach($opts as $opt)
                             <label class="flex gap-2 items-center"><input type="checkbox" name="answers[{{ $question->id }}][]" value="{{ $opt->id }}" @checked(in_array($opt->id, array_map('intval',(array)$saved))) class="answer-input rounded"> {{ $opt->text }}</label>
@@ -35,7 +41,9 @@
                     @elseif($question->type === 'numeric')
                         <input type="number" step="any" name="answers[{{ $question->id }}]" value="{{ $saved }}" placeholder="Jawaban numerik" class="w-full rounded border-gray-300 answer-input">
                     @elseif($question->type === 'matching')
-                        @php $rights = collect($cfg['pairs'] ?? [])->pluck('right')->shuffle($attempt->id); @endphp
+                        @php
+                            $rights = $quiz->shuffle_options ? collect(\App\Services\QuizOrderShuffler::seededShuffle(collect($cfg['pairs'] ?? [])->pluck('right')->all(), $attempt->id, $question->id, 'matching')) : collect($cfg['pairs'] ?? [])->pluck('right');
+                        @endphp
                         @foreach(($cfg['pairs'] ?? []) as $pi => $pair)
                             <div class="flex gap-2 items-center">
                                 <span class="flex-1">{{ $pair['left'] }}</span><span>↔</span>
@@ -47,7 +55,9 @@
                         @endforeach
                     @elseif($question->type === 'ordering')
                         <p class="text-xs text-gray-600">Gunakan tombol ↑ ↓ untuk menyusun urutan yang benar.</p>
-                        @php $items = is_array($saved) && count($saved) ? $saved : collect($cfg['items'] ?? [])->shuffle($attempt->id)->all(); @endphp
+                        @php
+                            $items = is_array($saved) && count($saved) ? $saved : ($quiz->shuffle_options ? \App\Services\QuizOrderShuffler::seededShuffle($cfg['items'] ?? [], $attempt->id, $question->id, 'ordering') : ($cfg['items'] ?? []));
+                        @endphp
                         <ol class="ordering-list space-y-2">
                         @foreach($items as $item)
                             <li class="flex gap-2 items-center border rounded p-2 ordering-item">
@@ -108,7 +118,7 @@
     }
     let timer;
     function autosave() {
-        fetch(@json(route('courses.quizzes.attempts.autosave', [$course,$quiz,$attempt])), {
+        fetch(@json($autosaveUrl), {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json'},
             body: JSON.stringify({answers: collect()})

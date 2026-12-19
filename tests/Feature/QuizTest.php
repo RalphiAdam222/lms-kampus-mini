@@ -283,4 +283,114 @@ class QuizTest extends TestCase
             'max_attempts' => 1, 'passing_score' => 60, 'show_results' => 'immediate', 'status' => 'draft',
         ])->assertForbidden();
     }
+
+    private function makeManyQuestionQuiz(bool $shuffle): Quiz
+    {
+        $quiz = $this->course->quizzes()->create([
+            'title' => 'Quiz Acak '.($shuffle ? 'Aktif' : 'Nonaktif'),
+            'opens_at' => now()->subDay(), 'closes_at' => now()->addDays(7),
+            'duration_minutes' => 30, 'max_attempts' => 3, 'passing_score' => 60,
+            'shuffle_questions' => $shuffle, 'shuffle_options' => true,
+            'show_results' => 'immediate', 'status' => 'published',
+        ]);
+        for ($i = 1; $i <= 10; $i++) {
+            $q = $quiz->questions()->create([
+                'type' => 'multiple_choice', 'question' => "Soal acak nomor master {$i}?",
+                'points' => 10, 'sort_order' => $i,
+            ]);
+            $q->options()->createMany([
+                ['text' => "Benar {$i}", 'is_correct' => true, 'sort_order' => 1],
+                ['text' => "Salah {$i}", 'is_correct' => false, 'sort_order' => 2],
+            ]);
+        }
+        return $quiz->fresh();
+    }
+
+    public function test_shuffle_on_gives_each_student_different_numbering_never_master_order(): void
+    {
+        $quiz = $this->makeManyQuestionQuiz(true);
+        $master = $quiz->questions()->pluck('id')->all();
+        $orders = [];
+        for ($i = 0; $i < 6; $i++) {
+            $student = User::factory()->mahasiswa()->create();
+            $this->course->students()->attach($student->id);
+            $attempt = $this->startAttempt($student, $quiz);
+            $order = $attempt->question_order;
+            $sorted = $order;
+            sort($sorted);
+            $this->assertSame($master, $sorted, 'Urutan percobaan harus permutasi semua soal');
+            $this->assertNotSame($master, $order, 'Nomor soal mahasiswa tidak boleh sama persis dengan urutan master');
+            $orders[] = implode(',', $order);
+        }
+        $this->assertGreaterThan(1, count(array_unique($orders)), 'Mahasiswa berbeda mendapat urutan berbeda');
+
+        // Penomoran di halaman pengerjaan mengikuti urutan percobaan itu.
+        $attempt = $quiz->attempts()->latest()->first();
+        $student = User::find($attempt->user_id);
+        $content = $this->actingAs($student)
+            ->get(route('courses.quizzes.attempts.show', [$this->course, $quiz, $attempt]))
+            ->assertOk()->assertSee('Urutan soal diacak khusus untukmu')->getContent();
+        $positions = [];
+        foreach ($attempt->question_order as $questionId) {
+            $positions[] = strpos($content, 'id="soal-'.$questionId.'"');
+        }
+        $sortedPositions = $positions;
+        sort($sortedPositions);
+        $this->assertSame($sortedPositions, $positions, 'Soal tampil sesuai urutan acak percobaan');
+    }
+
+    public function test_shuffled_order_persists_across_reopen_and_autosave(): void
+    {
+        $quiz = $this->makeManyQuestionQuiz(true);
+        $attempt = $this->startAttempt($this->mahasiswa, $quiz);
+        $order = $attempt->question_order;
+
+        // Membuka ulang halaman dan menekan mulai lagi tidak mengacak ulang.
+        $this->actingAs($this->mahasiswa)
+            ->get(route('courses.quizzes.attempts.show', [$this->course, $quiz, $attempt]))->assertOk();
+        $this->actingAs($this->mahasiswa)
+            ->post(route('courses.quizzes.start', [$this->course, $quiz]))
+            ->assertRedirect(route('courses.quizzes.attempts.show', [$this->course, $quiz, $attempt]));
+        $this->actingAs($this->mahasiswa)->postJson(
+            route('courses.quizzes.attempts.autosave', [$this->course, $quiz, $attempt]),
+            ['answers' => [$order[0] => '1']]
+        )->assertOk();
+
+        $this->assertSame($order, $attempt->fresh()->question_order);
+        $this->assertSame(1, $quiz->attempts()->where('user_id', $this->mahasiswa->id)->count());
+    }
+
+    public function test_shuffle_off_keeps_master_order_and_shuffle_is_default(): void
+    {
+        $quiz = $this->makeManyQuestionQuiz(false);
+        $attempt = $this->startAttempt($this->mahasiswa, $quiz);
+        $this->assertSame($quiz->questions()->pluck('id')->all(), $attempt->question_order);
+
+        // Default model/factory/form: acak soal aktif.
+        $this->assertTrue((new Quiz)->shuffle_questions);
+        $this->assertTrue(Quiz::factory()->make()->shuffle_questions);
+        $this->actingAs($this->dosen)->get(route('courses.show', $this->course))
+            ->assertOk()
+            ->assertSee('name="shuffle_questions" value="1" checked', false)
+            ->assertSee('nomor soal berbeda-beda tiap mahasiswa');
+    }
+
+    public function test_grading_by_question_id_unaffected_by_shuffled_numbering(): void
+    {
+        $quiz = $this->makeManyQuestionQuiz(true);
+        $attempt = $this->startAttempt($this->mahasiswa, $quiz);
+        $this->assertNotSame($quiz->questions()->pluck('id')->all(), $attempt->question_order);
+
+        $answers = [];
+        foreach ($quiz->questions()->with('options')->get() as $q) {
+            $answers[$q->id] = $q->options->firstWhere('is_correct', true)->id;
+        }
+        $this->actingAs($this->mahasiswa)
+            ->post(route('courses.quizzes.attempts.submit', [$this->course, $quiz, $attempt]), ['answers' => $answers])
+            ->assertRedirect();
+        $attempt->refresh();
+        $this->assertSame(100.0, $attempt->auto_score);
+        $this->assertSame('graded', $attempt->status);
+        $this->assertTrue($attempt->passed);
+    }
 }

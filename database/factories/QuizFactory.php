@@ -16,6 +16,8 @@ class QuizFactory extends Factory
             'max_attempts' => 2,
             'passing_score' => 60,
             'show_results' => 'immediate',
+            'shuffle_questions' => true,
+            'shuffle_options' => true,
             'status' => 'published',
         ];
     }

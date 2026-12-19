@@ -14,8 +14,8 @@ return new class extends Migration {
             $table->unsignedSmallInteger('duration_minutes')->default(30);
             $table->unsignedTinyInteger('max_attempts')->default(1);
             $table->decimal('passing_score',5,2)->default(60);
-            $table->boolean('shuffle_questions')->default(false);
-            $table->boolean('shuffle_options')->default(false);
+            $table->boolean('shuffle_questions')->default(true);
+            $table->boolean('shuffle_options')->default(true);
             $table->string('show_results')->default('immediate');
             $table->dateTime('results_released_at')->nullable();
             $table->string('status')->default('draft');

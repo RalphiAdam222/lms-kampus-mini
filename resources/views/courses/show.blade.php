@@ -183,8 +183,8 @@
                     </select></label>
                 <label class="text-sm">Status
                     <select name="status" class="w-full rounded border-gray-300"><option value="draft">Draft</option><option value="published">Terbit</option></select></label>
-                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="shuffle_questions" value="1" class="rounded"> Acak urutan soal</label>
-                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="shuffle_options" value="1" class="rounded"> Acak urutan opsi</label>
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="shuffle_questions" value="1" checked class="rounded"> Acak urutan soal untuk setiap mahasiswa (nomor soal berbeda-beda tiap mahasiswa)</label>
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="shuffle_options" value="1" checked class="rounded"> Acak urutan opsi jawaban untuk setiap mahasiswa</label>
                 <button class="px-4 py-2 bg-green-600 text-white rounded">+ Quiz</button>
             </form>
             @endif

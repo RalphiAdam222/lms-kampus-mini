@@ -22,8 +22,8 @@
                     <option value="draft" @selected($quiz->status==='draft')>Draft</option>
                     <option value="published" @selected($quiz->status==='published')>Terbit</option>
                 </select></label>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="shuffle_questions" value="1" @checked($quiz->shuffle_questions) class="rounded"> Acak urutan soal</label>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="shuffle_options" value="1" @checked($quiz->shuffle_options) class="rounded"> Acak urutan opsi</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="shuffle_questions" value="1" @checked($quiz->shuffle_questions) class="rounded"> Acak urutan soal untuk setiap mahasiswa (nomor soal berbeda-beda tiap mahasiswa)</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="shuffle_options" value="1" @checked($quiz->shuffle_options) class="rounded"> Acak urutan opsi jawaban untuk setiap mahasiswa</label>
             <button class="px-4 py-2 bg-indigo-600 text-white rounded">Simpan Pengaturan</button>
         </form>
 

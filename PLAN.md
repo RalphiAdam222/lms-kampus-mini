@@ -6,6 +6,7 @@ Project portofolio/demo Ralphi Adam Subekti (19 Desember 2026). Data seed seluru
 
 > "saya ingin membuat sebuah LMS untuk mahasiswa dengan skala kecil, sekitar 3 kelas berisi 30-40 mahasiswa dengan 2 dosen"
 > "tidak hanya pengumpulan tugas saja, tolong buat setup untuk quiz juga dengan tipe isian seperti pilihan ganda, isian singkat, essay, dll"
+> "tambahan untuk fitur quiz, yaitu fitur untuk mengacak pertanyaan disetiap nomor. jadi tiap mahasiswa tidak selalu mendapatkan soal yang sesuai dengan nomornya"
 
 ## Skala & Seed
 
@@ -25,7 +26,7 @@ Project portofolio/demo Ralphi Adam Subekti (19 Desember 2026). Data seed seluru
 - **Essay**: pending sampai dosen menilai; total/status lulus final setelah semua essay dinilai. Subtotal otomatis tetap ditampilkan.
 - **Kebijakan hasil**: `immediate` / `after_close` / `manual` (rilis dosen). Kunci dan penjelasan tidak dirender sebelum kebijakan mengizinkan.
 - **Percobaan**: `started_at`/`expires_at` di server dari durasi; autosave AJAX; kedaluwarsa → otomatis terkumpul dari jawaban tersimpan pada akses berikutnya; batas percobaan ditegakkan server-side.
-- **Acak soal/opsi**: urutan soal disimpan per percobaan (`question_order`); opsi diacak deterministik per percobaan.
+- **Acak soal per mahasiswa (default aktif)**: saat percobaan dimulai, urutan soal diacak dengan Fisher–Yates `random_int()` (CSPRNG) lalu disimpan di `question_order`, sehingga nomor soal berbeda-beda tiap mahasiswa/perulangan, stabil selama satu percobaan (refresh/autosave/hasil), dan tidak pernah sama persis dengan urutan master dosen bila soal ≥ 2. Dosen dapat mematikan untuk quiz berurutan (studi kasus). Opsi jawaban, sisi kanan menjodohkan, dan item mengurutkan diacak deterministik dari seed (percobaan, soal, konteks): stabil dalam percobaan, berbeda antar-percobaan dan antar-soal. Penilaian dikunci `question_id`/`option_id`, jadi urutan tidak memengaruhi skor. Logika di `app/Services/QuizOrderShuffler.php` dengan tes unit + feature khusus pengacakan.
 - **Rekap**: CSV kelas menggabungkan tugas, persentase quiz terbaik, dan kehadiran; CSV quiz terpisah per quiz. Pemisah `;` + BOM agar rapi di Excel Indonesia.
 
 ## Di Luar Cakupan (Pengembangan Berikutnya)
@@ -35,5 +36,5 @@ Forum diskusi, notifikasi, SSO, bank soal/impor GIFT, proctoring, screenshot REA
 ## Verifikasi
 
 - `php artisan migrate:fresh --seed` berhasil; hitungan seed terverifikasi (1/2/105, 35 per kelas)
-- `php artisan test`: 45 test lulus (LMS + quiz + auth/profile)
+- `php artisan test`: 52 test lulus (LMS + quiz + pengacakan soal per mahasiswa + auth/profile)
 - `npm run build` berhasil; smoke test HTTP login/dashboard per peran

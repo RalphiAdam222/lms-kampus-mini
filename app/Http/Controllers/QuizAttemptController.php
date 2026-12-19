@@ -5,6 +5,7 @@ use App\Models\Quiz;
 use App\Models\QuizAnswer;
 use App\Models\QuizAttempt;
 use App\Services\QuizGrader;
+use App\Services\QuizOrderShuffler;
 use Illuminate\Http\Request;
 class QuizAttemptController extends Controller
 {
@@ -29,8 +30,12 @@ class QuizAttemptController extends Controller
         $count = $quiz->attempts()->where('user_id', $user->id)->count();
         abort_if($count >= $quiz->max_attempts, 422, 'Batas percobaan quiz sudah tercapai.');
 
-        $order = $quiz->questions()->pluck('id')->all();
-        if ($quiz->shuffle_questions) shuffle($order);
+        // Urutan soal diacak per percobaan (nomor soal berbeda-beda tiap
+        // mahasiswa) lalu disimpan, sehingga stabil selama percobaan ini.
+        $order = QuizOrderShuffler::questionOrder(
+            $quiz->questions()->pluck('id')->all(),
+            (bool) $quiz->shuffle_questions
+        );
         $attempt = $quiz->attempts()->create([
             'user_id' => $user->id,
             'attempt_number' => $count + 1,

@@ -5,6 +5,7 @@ use Illuminate\Database\Eloquent\Model;
 class Quiz extends Model
 {
     use HasFactory;
+    protected $attributes = ['shuffle_questions' => true, 'shuffle_options' => true];
     protected $fillable = ['course_id','title','description','opens_at','closes_at','duration_minutes','max_attempts','passing_score','shuffle_questions','shuffle_options','show_results','results_released_at','status'];
 
     protected function casts(): array { return ['opens_at'=>'datetime','closes_at'=>'datetime','results_released_at'=>'datetime','shuffle_questions'=>'boolean','shuffle_options'=>'boolean','passing_score'=>'float']; }
