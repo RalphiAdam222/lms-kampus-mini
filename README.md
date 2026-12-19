@@ -18,6 +18,26 @@ Learning Management System (LMS) skala kecil untuk mahasiswa: **3 kelas, 2 dosen
 - Rekap nilai kelas (tugas + quiz + kehadiran) dengan ekspor CSV
 - 52 test lulus (feature + unit, termasuk tes khusus pengacakan soal per mahasiswa)
 
+## Tangkapan Layar
+
+Screenshot asli dari aplikasi yang berjalan lokal dengan data seed fiktif.
+
+**Dashboard dosen** — kelas yang diampu, pengumpulan belum dinilai, essay menunggu penilaian, tenggat tugas, dan quiz mendatang/berlangsung.
+
+![Dashboard dosen](docs/screenshots/dosen-dashboard.png)
+
+**Quiz builder (dosen)** — pengaturan jadwal, durasi, batas percobaan, nilai lulus, kebijakan hasil, serta opsi **acak urutan soal dan opsi jawaban untuk setiap mahasiswa** (aktif secara default), dengan daftar soal berbagai tipe.
+
+![Quiz builder dosen](docs/screenshots/quiz-builder.png)
+
+**Mengerjakan quiz (mahasiswa)** — sisa waktu, navigasi soal, autosave, dan urutan soal yang diacak khusus per mahasiswa (soal numerik tampil sebagai nomor 1 pada percobaan ini).
+
+![Mahasiswa mengerjakan quiz](docs/screenshots/mahasiswa-quiz.png)
+
+**Dashboard admin** — ringkasan 2 dosen, 105 mahasiswa, 3 kelas, pengumpulan terbaru, dan percobaan quiz terbaru.
+
+![Dashboard admin](docs/screenshots/admin-dashboard.png)
+
 ## Akun Demo
 
 Semua akun demo memakai kata sandi **`demo123`**.
@@ -154,6 +174,7 @@ resources/views/             Blade + Tailwind per peran
 tests/Feature/               LmsTest, QuizTest, auth/profile Breeze
 scripts/make_social_preview.py  Generator social preview GitHub 1280×640
 docs/social-preview.png      Social preview repo
+docs/screenshots/            Screenshot asli aplikasi (dashboard, quiz builder, pengerjaan quiz)
 ```
 
 Social preview dapat dibuat ulang dengan:
@@ -168,7 +189,6 @@ python3 scripts/make_social_preview.py
 - Belum ada forum diskusi, notifikasi email/push, dan SSO kampus
 - Bank soal bersama antar-quiz dan impor soal (mis. format GIFT) belum tersedia
 - Proctoring/pengawasan ujian tidak termasuk cakupan demo
-- Screenshots: TODO (belum dibuat; tidak menggunakan screenshot palsu)
 
 ## Penulis
 
