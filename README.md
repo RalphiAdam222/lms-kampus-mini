@@ -6,6 +6,8 @@ Learning Management System (LMS) skala kecil untuk mahasiswa: **3 kelas, 2 dosen
 
 > **Catatan:** Ini adalah project portofolio/demo dengan data seed fiktif (nama, NIM, dan NIDN adalah data contoh). Bukan pengalaman kerja dan bukan sistem produksi kampus.
 
+![Social preview LMS Kampus Mini](docs/social-preview.png)
+
 ## Sekilas
 
 - 3 peran dengan otorisasi server-side: **Admin**, **Dosen**, **Mahasiswa**
@@ -67,6 +69,15 @@ Semua akun demo memakai kata sandi **`demo123`**.
 - **Isian singkat**: tidak peka huruf besar/kecil dan spasi berlebih; mendukung beberapa jawaban yang diterima
 - **Numerik**: benar bila selisih jawaban ≤ toleransi
 - **Essay**: dinilai manual oleh dosen (skor 0 s.d. poin soal + umpan balik); total dan status lulus menjadi final setelah semua essay dinilai
+
+## Keahlian yang Ditunjukkan
+
+- **Laravel & Blade**: routing, controller, Eloquent relationship, migration, seeder/factory, policy, middleware peran, validasi form, dan unggah berkas terotorisasi
+- **Desain sistem pembelajaran**: model kelas/peserta/materi/tugas/quiz/absensi yang saling terhubung untuk skala 3 kelas dan 105 mahasiswa
+- **Mesin quiz**: 8 tipe soal, penilaian otomatis dengan nilai parsial, penilaian manual essay, timer, autosave, batas percobaan, dan kebijakan rilis hasil
+- **Pengacakan per mahasiswa**: urutan soal acak kriptografis yang disimpan per percobaan, stabil selama pengerjaan, dan tidak pernah sama dengan urutan master
+- **Pengujian**: 52 feature/unit test untuk otorisasi, alur tugas dan quiz, penilaian, ekspor CSV, dan pengacakan soal
+- **Antarmuka Bahasa Indonesia**: dashboard per peran dengan Tailwind CSS yang responsif
 
 ## Teknologi
 
@@ -141,6 +152,15 @@ database/migrations/         Skema LMS + quiz
 database/seeders/            Data demo fiktif (3 kelas, 2 dosen, 105 mahasiswa)
 resources/views/             Blade + Tailwind per peran
 tests/Feature/               LmsTest, QuizTest, auth/profile Breeze
+scripts/make_social_preview.py  Generator social preview GitHub 1280×640
+docs/social-preview.png      Social preview repo
+```
+
+Social preview dapat dibuat ulang dengan:
+
+```bash
+pip install -r scripts/requirements.txt
+python3 scripts/make_social_preview.py
 ```
 
 ## Keterbatasan & Pengembangan Berikutnya
